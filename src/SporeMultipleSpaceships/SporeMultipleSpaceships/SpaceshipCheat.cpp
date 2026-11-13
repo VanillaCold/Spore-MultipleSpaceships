@@ -16,6 +16,12 @@ void SpaceshipCheat::ParseLine(const ArgScript::Line& line)
 {
     // This method is called when your cheat is invoked.
     // Put your cheat code here.
+
+    if(line.HasFlag("reset"))
+    {
+        MultiSpaceshipManager.Initialize();
+    }
+
     App::ConsolePrintF("%x", MultiSpaceshipManager.GetActiveSpaceship());
     if (MultiSpaceshipManager.GetSpaceshipCount() == 0)
     {

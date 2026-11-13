@@ -1,10 +1,12 @@
 // dllmain.cpp : Defines the entry point for the DLL application.
 #include "MultiSpaceshipManager.h"
+#include "cPlayerSpaceshipData.h"
 #include "stdafx.h"
 #include "SpaceshipCheat.h"
 
 void Initialize()
 {
+	ClassManager.AddFactory(new cPlayerSpaceshipDataFactory());
 	CheatManager.AddCheat("SpaceshipCheat", new SpaceshipCheat());
 	SimulatorSystem.AddStrategy(new cMultiSpaceshipManager(), cMultiSpaceshipManager::NOUN_ID);
 }

@@ -20,10 +20,12 @@ const char* cMultiSpaceshipManager::GetName() const {
 
 bool cMultiSpaceshipManager::Write(Simulator::ISerializerStream* stream)
 {
+    ModAPI::Log("Write");
     return Simulator::ClassSerializer(this, ATTRIBUTES).Write(stream);
 }
 bool cMultiSpaceshipManager::Read(Simulator::ISerializerStream* stream)
 {
+    ModAPI::Log("Read");
     return Simulator::ClassSerializer(this, ATTRIBUTES).Read(stream);
 }
 
@@ -66,8 +68,9 @@ void cMultiSpaceshipManager::OnModeEntered(uint32_t previousModeID, uint32_t new
 }
 
 void cMultiSpaceshipManager::Update(int deltaTime, int deltaGameTime) {
-
+    //App::ConsolePrintF("%i, %i", mStoredSpaceships.size(), mCurrentIndex);
 }
+
 
 
 bool cMultiSpaceshipManager::SwitchSpaceship(int _index)
@@ -75,6 +78,8 @@ bool cMultiSpaceshipManager::SwitchSpaceship(int _index)
     if (_index == mCurrentIndex || _index >= mStoredSpaceships.size()
         || Simulator::SpacePlayerData::Get()->mCurrentContext != Simulator::SpaceContext::Galaxy)
     {
+        App::ConsolePrintF("%i", mStoredSpaceships.size());
+        mCurrentIndex = 0;
         return false;
     }
 
@@ -83,7 +88,7 @@ bool cMultiSpaceshipManager::SwitchSpaceship(int _index)
     if (mCurrentIndex == -1)
     {
         mCurrentIndex = mStoredSpaceships.size();
-        mStoredSpaceships.push_back(new cPlayerSpaceshipData());
+        mStoredSpaceships.push_back((cPlayerSpaceshipData*)simulator_new<cPlayerSpaceshipData>());
     }
     cPlayerSpaceshipDataPtr _oldSpaceship = mStoredSpaceships[mCurrentIndex];
     _oldSpaceship->mbActive = false;
@@ -111,13 +116,13 @@ bool cMultiSpaceshipManager::SwitchSpaceship(int _index)
     }
 
     auto& newShip = mStoredSpaceships[_index];
-    for (cSpaceInventoryItemPtr itm : newShip->mCargoItems)
+    for (cSpaceInventoryItemPtr itm : newShip->mCargoItems->mInventoryItems)
     {
         inv->AddItem(itm.get());
         //_newItems.push_back(itm);
     }
 
-    _oldSpaceship->mCargoItems = _otherItems;
+    _oldSpaceship->mCargoItems->mInventoryItems = _otherItems;
     //inv->mInventoryItems = _newItems;
 
 
@@ -151,7 +156,9 @@ uint32_t cMultiSpaceshipManager::CreateSpaceship()
     }
 
     int index = mStoredSpaceships.size();
-    cPlayerSpaceshipDataPtr data = new cPlayerSpaceshipData();
+    App::ConsolePrintF("aa");
+    cPlayerSpaceshipDataPtr data = (cPlayerSpaceshipData*)simulator_new<cPlayerSpaceshipData>(); //new cPlayerSpaceshipData();
+    App::ConsolePrintF("aaa");
     //mStoredSpaceships.push_back();
 
     //auto& _oldSpaceship = mStoredSpaceships[mCurrentIndex];
